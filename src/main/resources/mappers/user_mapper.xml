@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.korit.spring_boot_mini.mapper.UserMapper">
+
+    <!-- User -->
+    <resultMap id="UserResultMap" type="com.korit.spring_boot_mini.entity.User">
+        <id property="userId" column="user_id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="createDt" column="create_dt"/>
+        <result property="updateDt" column="update_dt"/>
+
+        <collection property="userRoles" resultMap="UserRoleMap"/>
+
+        <collection property="studentClasses" resultMap="StudentClassMap"/>
+
+        <collection property="studentJournals" resultMap="StudentJournalMap"/>
+    </resultMap>
+
+    <resultMap id="UserRoleMap" type="com.korit.spring_boot_mini.entity.UserRole">
+        <id property="userRoleId" column="user_role_id"/>
+        <result property="userId" column="urt_user_id"/>
+        <result property="roleId" column="urt_role_id"/>
+        <result property="createDt" column="urt_create_dt"/>
+        <result property="updateDt" column="urt_update_dt"/>
+
+        <association property="role" resultMap="RoleMap"/>
+    </resultMap>
+
+    <resultMap id="RoleMap" type="com.korit.spring_boot_mini.entity.Role">
+        <id property="roleId" column="role_id"/>
+        <result property="roleName" column="role_name"/>
+        <result property="roleNameKor" column="role_name_kor"/>
+    </resultMap>
+
+    <resultMap id="StudentClassMap" type="com.korit.spring_boot_mini.entity.StudentClass">
+        <id property="studentClassId" column="stdt_cls_id"/>
+        <result property="userId" column="sc_user_id"/>
+        <result property="classId" column="sc_cls_id"/>
+        <result property="createDt" column="sc_create_dt"/>
+        <result property="updateDt" column="sc_update_dt"/>
+
+        <association property="aClass" resultMap="ClassMap"/>
+    </resultMap>
+
+    <resultMap id="ClassMap" type="com.korit.spring_boot_mini.entity.Cls">
+        <id property="classId" column="cls_id"/>
+        <result property="className" column="cls_name"/>
+        <result property="classDescription" column="cls_dscpt"/>
+        <result property="createDt" column="cls_create_dt"/>
+        <result property="updateDt" column="cls_update_dt"/>
+    </resultMap>
+
+    <resultMap id="StudentJournalMap" type="com.korit.spring_boot_mini.entity.StudentJournal">
+        <id property="studentJournalId" column="stdt_jrnl_id"/>
+        <result property="userId" column="sj_user_id"/>
+        <result property="journalContent" column="jrnl_content"/>
+        <result property="createDt" column="sj_create_dt"/>
+        <result property="updateDt" column="sj_update_dt"/>
+    </resultMap>
+    <select id="findUserByUserId" resultMap="UserResultMap">
+        select
+        ut.user_id,
+        ut.username,
+        ut.password,
+        ut.create_dt,
+        ut.update_dt,
+
+        urt.user_role_id,
+        urt.user_id AS urt_user_id,
+        urt.role_id AS urt_role_id,
+        urt.create_dt AS urt_create_dt,
+        urt.update_dt AS urt_update_dt,
+
+        rt.role_id,
+        rt.role_name,
+        rt.role_name_kor
+        from
+        user_tb ut
+        join user_role_tb urt on (urt.user_id = ut.user_id)
+        join role_tb rt on (rt.role_id = urt.role_id)
+        where
+        ut.user_id = #{userId};
+    </select>
+    <select id="findUserByUsername" resultMap="UserResultMap">
+        select
+        ut.user_id,
+        ut.username,
+        ut.password,
+        ut.create_dt,
+        ut.update_dt,
+
+        urt.user_role_id,
+        urt.user_id AS urt_user_id,
+        urt.role_id AS urt_role_id,
+        urt.create_dt AS urt_create_dt,
+        urt.update_dt AS urt_update_dt,
+
+        rt.role_id,
+        rt.role_name,
+        rt.role_name_kor
+        from
+        user_tb ut
+        join user_role_tb urt on (urt.user_id = ut.user_id)
+        join role_tb rt on (rt.role_id = urt.role_id)
+        where
+        ut.username = #{username};
+    </select>
+    <insert id="addUser" useGeneratedKeys="true" keyProperty="userId">
+        insert into
+            user_tb
+        values
+            (0, #{username}, #{password}, #{age}, now(), null);
+    </insert>
+    <update id="modifyPassword">
+        update
+        user_tb
+        set
+        password = #{password},
+        update_dt = now()
+        where
+        username = #{username};
+    </update>
+    <select id="findRoleIdByUsername" resultType="int">
+        SELECT role_id
+        FROM user_role_tb ur
+        JOIN user_tb u ON ur.user_id = u.user_id
+        WHERE u.username = #{username}
+    </select>
+    <delete id="deleteUserByUsername">
+        DELETE FROM user_tb WHERE username = #{username}
+    </delete>
+</mapper>

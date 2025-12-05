@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.korit.spring_boot_mini.mapper.JournalMapper">
+    <resultMap id="StudentJournalMap" type="com.korit.spring_boot_mini.entity.StudentJournal">
+        <id property="studentJournalId" column="stdt_jrnl_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="journalContent" column="jrnl_content"/>
+        <result property="createDt" column="create_dt"/>
+        <result property="updateDt" column="update_dt"/>
+    </resultMap>
+
+    <insert id="addJournal" useGeneratedKeys="true" keyProperty="studentJournalId">
+        insert into stdt_jrnl_tb
+        values (0, #{userId}, #{journalContent}, now(), null);
+    </insert>
+
+    <select id="findJournalByJournalId" resultMap="StudentJournalMap">
+        select
+            *
+        from
+            stdt_jrnl_tb
+        where
+            stdt_jrnl_id = #{studentJournalId};
+    </select>
+    <select id="findJournalListByUserId" resultMap="StudentJournalMap">
+        SELECT
+            *
+        FROM
+            stdt_jrnl_tb
+        WHERE
+            user_id = #{userId}
+        ORDER BY
+            create_dt DESC;
+    </select>
+    <update id="modifyJournal">
+        UPDATE stdt_jrnl_tb
+        SET
+        jrnl_content = #{journalContent},
+        update_dt = NOW()
+        WHERE
+        stdt_jrnl_id = #{studentJournalId};
+    </update>
+    <delete id="deleteJournal">
+        delete from
+            stdt_jrnl_tb
+        where
+            stdt_jrnl_id = #{studentJournalId};
+    </delete>
+
+</mapper>

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.korit.spring_boot_mini.mapper.ClassMapper">
+    <resultMap id="ClassMap" type="com.korit.spring_boot_mini.entity.Cls">
+        <id property="classId" column="cls_id"/>
+        <result property="className" column="cls_name"/>
+        <result property="classDescription" column="cls_dscpt"/>
+        <result property="createDt" column="create_dt"/>
+        <result property="updateDt" column="update_dt"/>
+    </resultMap>
+    <resultMap id="StudentClassMap" type="com.korit.spring_boot_mini.entity.StudentClass">
+        <id property="studentClassId" column="stdt_cls_id"/>
+        <result property="userId" column="sc_user_id"/>
+        <result property="classId" column="sc_cls_id"/>
+        <result property="createDt" column="sc_create_dt"/>
+        <result property="updateDt" column="sc_update_dt"/>
+
+        <association property="aClass" resultMap="ClassMap"/>
+    </resultMap>
+
+
+    <select id="getAllClass" resultMap="ClassMap">
+        SELECT
+        cls_id,
+        cls_name,
+        cls_dscpt,
+        create_dt,
+        update_dt
+        FROM
+        cls_tb;
+    </select>
+
+    <select id="findClassByClassName" resultMap="ClassMap">
+        select
+        cls_id,
+        cls_name,
+        cls_dscpt,
+        create_dt,
+        update_dt
+        from
+        cls_tb
+        where
+        cls_name = #{className};
+    </select>
+
+    <insert id="addClass" useGeneratedKeys="true" keyProperty="classId">
+        insert into cls_tb
+        values (0, #{className}, #{classDescription}, now(), null);
+    </insert>
+    <insert id="addStudentClass" useGeneratedKeys="true" keyProperty="studentClassId">
+        insert into stdt_class_tb
+        values (0, #{userId}, #{classId}, now(), null);
+    </insert>
+    <delete id="deleteClass">
+        DELETE FROM cls_tb WHERE cls_name = #{className};
+    </delete>
+
+    <select id="findStudentClassByUserId" resultMap="StudentClassMap">
+        SELECT
+            sc.stdt_cls_id,
+            sc.user_id AS sc_user_id,
+            sc.cls_id AS sc_cls_id,
+            sc.create_dt AS sc_create_dt,
+            sc.update_dt AS sc_update_dt,
+
+            c.cls_id,
+            c.cls_name,
+            c.cls_dscpt,
+            c.create_dt,
+            c.update_dt
+        FROM
+            stdt_class_tb sc
+        JOIN
+            cls_tb c ON c.cls_id = sc.cls_id
+        WHERE
+            sc.user_id = #{userId}
+    </select>
+    <delete id="cancelClass">
+        DELETE FROM stdt_class_tb WHERE user_id = #{userId} and cls_id = #{classId};
+    </delete>
+</mapper>
